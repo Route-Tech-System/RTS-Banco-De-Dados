@@ -8,7 +8,7 @@ import {
 
 const router = Router();
 
-router.post('/gestor', loginGestor);
-router.post('/motorista', loginMotorista);
+router.post('/gestor/login', loginGestor);
+router.post('/motorista/login', loginMotorista);
 
 export default router;

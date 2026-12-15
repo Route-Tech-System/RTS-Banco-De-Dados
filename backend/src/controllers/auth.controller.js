@@ -121,7 +121,7 @@ export async function loginMotorista(req, res) {
       },
       process.env.JWT_SECRET,
       {
-        expiresIn: '1s'
+        expiresIn: '8h'
       }
     );
 

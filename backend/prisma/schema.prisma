@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -8,31 +7,17 @@ datasource db {
   provider = "postgresql"
 }
 
-enum StatusVeiculo {
-  disponivel
-  reservado
-  em_manutencao
-  indisponivel
-}
-
-enum StatusReserva {
-  pendente
-  aprovado
-  recusado
-}
-
 model Veiculo {
-  id             Int           @id @default(autoincrement())
-  marca          String?
-  modelo         String
-  placa          String        @unique
-  ano            Int
-  combustivel    String?
-  quilometragem  Int           @default(0)
-  status         StatusVeiculo @default(disponivel)
-
-  reservas       Reserva[]
-  manutencoes    Manutencao[]
+  id            Int           @id @default(autoincrement())
+  marca         String?
+  modelo        String
+  placa         String        @unique
+  ano           Int
+  combustivel   String?
+  quilometragem Int           @default(0)
+  status        StatusVeiculo @default(disponivel)
+  manutencoes   Manutencao[]
+  reservas      Reserva[]
 }
 
 model Motorista {
@@ -46,16 +31,15 @@ model Motorista {
   telefone     String?
   senha        String
   ativo        Boolean   @default(true)
-
   reservas     Reserva[]
 }
 
 model Gestor {
-  id      Int     @id @default(autoincrement())
-  nome    String
-  email   String  @unique
-  senha   String
-  ativo   Boolean @default(true)
+  id    Int     @id @default(autoincrement())
+  nome  String
+  email String  @unique
+  senha String
+  ativo Boolean @default(true)
 }
 
 model Reserva {
@@ -69,7 +53,6 @@ model Reserva {
   prioridade   String?
   status       StatusReserva @default(pendente)
   motivoRecusa String?
-
   motorista    Motorista     @relation(fields: [motoristaId], references: [id])
   veiculo      Veiculo       @relation(fields: [veiculoId], references: [id])
 
@@ -85,8 +68,20 @@ model Manutencao {
   quilometragem    Int
   custo            Decimal  @db.Decimal(10, 2)
   proximaRevisaoKm Int?
-
   veiculo          Veiculo  @relation(fields: [veiculoId], references: [id])
 
   @@index([veiculoId])
+}
+
+enum StatusVeiculo {
+  disponivel
+  reservado
+  em_manutencao
+  indisponivel
+}
+
+enum StatusReserva {
+  pendente
+  aprovado
+  recusado
 }

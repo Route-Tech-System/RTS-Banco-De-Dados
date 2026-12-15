@@ -49,10 +49,6 @@ import {
   excluirGestor,
 } from './controllers/gestor.controller.js';
 import {
-  loginGestor,
-  loginMotorista
-} from '../src/controllers/auth.controller.js';
-import {
   autenticar,
   autorizarTipo,
 } from './middlewares/autenticar.js';
@@ -187,14 +183,7 @@ app.put(
 app.delete('/gestores/:id', autenticar, autorizarTipo('gestor'), excluirGestor);
 
 
-// ======================================
-// ROTAS DE AUTENTICAÇÃO
-// ======================================
 
-// Login continua público
-app.post('/auth/gestor/login', loginGestor);
-
-app.post('/auth/motorista/login', loginMotorista);
 
 
 // ======================================

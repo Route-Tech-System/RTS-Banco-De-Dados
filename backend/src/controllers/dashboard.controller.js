@@ -102,9 +102,6 @@ export async function buscarDashboard(req, res) {
       manutencoesRecentes: manutencoes
     });
   } catch (erro) {
-    console.error('Erro ao buscar dashboard:', erro);
-    return res.status(500).json({
-      erro: 'Erro ao carregar dashboard.'
-    });
+    next(erro);
   }
 }

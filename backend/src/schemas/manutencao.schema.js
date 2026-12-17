@@ -30,3 +30,9 @@ export const manutencaoSchema = z.object({
     .optional()
     .nullable(),
 });
+
+export const atualizarManutencaoSchema = manutencaoSchema
+  .partial()
+  .refine((dados) => Object.keys(dados).length > 0, {
+    message: "Informe pelo menos um campo para atualizar.",
+  });

@@ -1,4 +1,3 @@
-
 import prisma from '../lib/prisma.js';
 
 // ======================================
@@ -6,7 +5,7 @@ import prisma from '../lib/prisma.js';
 // GET /veiculos
 // ======================================
 
-export async function listarVeiculos(req, res) {
+export async function listarVeiculos(req, res, next) {
   try {
     const { status } = req.query;
 
@@ -17,11 +16,7 @@ export async function listarVeiculos(req, res) {
     return res.status(200).json(veiculos);
 
   } catch (erro) {
-    console.error('Erro ao listar veículos:', erro);
-
-    return res.status(500).json({
-      erro: 'Erro ao listar veículos.'
-    });
+    next(erro);
   }
 }
 
@@ -30,7 +25,7 @@ export async function listarVeiculos(req, res) {
 // GET /veiculos/:id
 // ======================================
 
-export async function buscarVeiculo(req, res) {
+export async function buscarVeiculo(req, res, next) {
   try {
     const id = Number(req.params.id);
 
@@ -53,11 +48,7 @@ export async function buscarVeiculo(req, res) {
     return res.status(200).json(veiculo);
 
   } catch (erro) {
-    console.error('Erro ao buscar veículo:', erro);
-
-    return res.status(500).json({
-      erro: 'Erro ao buscar veículo.'
-    });
+    next(erro);
   }
 }
 
@@ -66,7 +57,7 @@ export async function buscarVeiculo(req, res) {
 // POST /veiculos
 // ======================================
 
-export async function cadastrarVeiculo(req, res) {
+export async function cadastrarVeiculo(req, res, next) {
   try {
     const {
       marca,
@@ -96,17 +87,7 @@ export async function cadastrarVeiculo(req, res) {
     });
 
   } catch (erro) {
-    console.error('Erro ao cadastrar veículo:', erro);
-
-    if (erro.code === 'P2002') {
-      return res.status(409).json({
-        erro: 'Já existe um veículo com essa placa.'
-      });
-    }
-
-    return res.status(500).json({
-      erro: 'Erro ao cadastrar veículo.'
-    });
+    next(erro);
   }
 }
 
@@ -115,8 +96,7 @@ export async function cadastrarVeiculo(req, res) {
 // PUT /veiculos/:id
 // ======================================
 
-
-export async function atualizarVeiculo(req, res) {
+export async function atualizarVeiculo(req, res, next) {
   try {
     const id = Number(req.params.id);
 
@@ -145,31 +125,16 @@ export async function atualizarVeiculo(req, res) {
     });
 
   } catch (erro) {
-    console.error('Erro ao atualizar veículo:', erro);
-
-    if (erro.code === 'P2025') {
-      return res.status(404).json({
-        erro: 'Veículo não encontrado.'
-      });
-    }
-
-    if (erro.code === 'P2002') {
-      return res.status(409).json({
-        erro: 'Já existe um veículo com essa placa.'
-      });
-    }
-
-    return res.status(500).json({
-      erro: 'Erro ao atualizar veículo.'
-    });
+    next(erro);
   }
 }
+
 // ======================================
 // EXCLUIR VEÍCULO
 // DELETE /veiculos/:id
 // ======================================
 
-export async function excluirVeiculo(req, res) {
+export async function excluirVeiculo(req, res, next) {
   try {
     const id = Number(req.params.id);
 
@@ -188,22 +153,6 @@ export async function excluirVeiculo(req, res) {
     });
 
   } catch (erro) {
-    console.error('Erro ao excluir veículo:', erro);
-
-    if (erro.code === 'P2025') {
-      return res.status(404).json({
-        erro: 'Veículo não encontrado.'
-      });
-    }
-
-    if (erro.code === 'P2003') {
-      return res.status(409).json({
-        erro: 'Não é possível excluir este veículo porque existem registros vinculados a ele.'
-      });
-    }
-
-    return res.status(500).json({
-      erro: 'Erro ao excluir veículo.'
-    });
+    next(erro);
   }
 }

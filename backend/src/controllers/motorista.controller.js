@@ -1,4 +1,3 @@
-
 import prisma from '../lib/prisma.js';
 import bcrypt from 'bcryptjs';
 
@@ -33,7 +32,7 @@ function calcularStatusCnh(validadeCnh) {
 // LISTAR MOTORISTAS
 // ======================================
 
-export async function listarMotoristas(req, res) {
+export async function listarMotoristas(req, res, next) {
   try {
     const motoristas = await prisma.motorista.findMany({
       orderBy: { nome: 'asc' }
@@ -46,10 +45,7 @@ export async function listarMotoristas(req, res) {
 
     return res.status(200).json(resultado);
   } catch (erro) {
-    console.error('Erro ao listar motoristas:', erro);
-    return res.status(500).json({
-      erro: 'Erro ao listar motoristas.'
-    });
+    next(erro);
   }
 }
 
@@ -57,7 +53,7 @@ export async function listarMotoristas(req, res) {
 // BUSCAR MOTORISTA POR ID
 // ======================================
 
-export async function buscarMotorista(req, res) {
+export async function buscarMotorista(req, res, next) {
   try {
     const id = Number(req.params.id);
 
@@ -80,10 +76,7 @@ export async function buscarMotorista(req, res) {
       statusCnh: calcularStatusCnh(motorista.validadeCnh)
     });
   } catch (erro) {
-    console.error('Erro ao buscar motorista:', erro);
-    return res.status(500).json({
-      erro: 'Erro ao buscar motorista.'
-    });
+    next(erro);
   }
 }
 
@@ -91,8 +84,7 @@ export async function buscarMotorista(req, res) {
 // CADASTRAR MOTORISTA
 // ======================================
 
-
-export async function cadastrarMotorista(req, res) {
+export async function cadastrarMotorista(req, res, next) {
   try {
     const {
       nome,
@@ -159,19 +151,8 @@ export async function cadastrarMotorista(req, res) {
       mensagem: 'Motorista cadastrado com sucesso!',
       motorista: removerSenha(motorista)
     });
-
   } catch (erro) {
-    console.error('Erro ao cadastrar motorista:', erro);
-
-    if (erro.code === 'P2002') {
-      return res.status(409).json({
-        erro: 'Já existe um motorista com esse e-mail, CNH ou matrícula.'
-      });
-    }
-
-    return res.status(500).json({
-      erro: 'Erro ao cadastrar motorista.'
-    });
+    next(erro);
   }
 }
 
@@ -179,8 +160,7 @@ export async function cadastrarMotorista(req, res) {
 // ATUALIZAR MOTORISTA
 // ======================================
 
-
-export async function atualizarMotorista(req, res) {
+export async function atualizarMotorista(req, res, next) {
   try {
     const id = Number(req.params.id);
 
@@ -255,25 +235,8 @@ export async function atualizarMotorista(req, res) {
       mensagem: 'Motorista atualizado com sucesso!',
       motorista: removerSenha(motorista)
     });
-
   } catch (erro) {
-    console.error('Erro ao atualizar motorista:', erro);
-
-    if (erro.code === 'P2025') {
-      return res.status(404).json({
-        erro: 'Motorista não encontrado.'
-      });
-    }
-
-    if (erro.code === 'P2002') {
-      return res.status(409).json({
-        erro: 'E-mail, CNH ou matrícula já cadastrados.'
-      });
-    }
-
-    return res.status(500).json({
-      erro: 'Erro ao atualizar motorista.'
-    });
+    next(erro);
   }
 }
 
@@ -281,7 +244,7 @@ export async function atualizarMotorista(req, res) {
 // EXCLUIR MOTORISTA
 // ======================================
 
-export async function excluirMotorista(req, res) {
+export async function excluirMotorista(req, res, next) {
   try {
     const id = Number(req.params.id);
 
@@ -297,22 +260,6 @@ export async function excluirMotorista(req, res) {
       mensagem: 'Motorista removido com sucesso!'
     });
   } catch (erro) {
-    console.error('Erro ao excluir motorista:', erro);
-
-    if (erro.code === 'P2025') {
-      return res.status(404).json({
-        erro: 'Motorista não encontrado.'
-      });
-    }
-
-    if (erro.code === 'P2003') {
-      return res.status(409).json({
-        erro: 'Não é possível excluir este motorista porque existem reservas vinculadas.'
-      });
-    }
-
-    return res.status(500).json({
-      erro: 'Erro ao excluir motorista.'
-    });
+    next(erro);
   }
 }

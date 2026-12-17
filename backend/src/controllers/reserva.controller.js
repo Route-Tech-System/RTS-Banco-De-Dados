@@ -5,9 +5,12 @@ import prisma from '../lib/prisma.js';
 // LISTAR RESERVAS
 // ======================================
 
-export async function listarReservas(req, res) {
+export async function listarReservas(req, res, next) {
   try {
+    const { status } = req.query;
+
     const reservas = await prisma.reserva.findMany({
+      where: status ? { status } : undefined,
       include: {
         motorista: {
           select: {
@@ -25,18 +28,14 @@ export async function listarReservas(req, res) {
 
     return res.status(200).json(reservas);
   } catch (erro) {
-    console.error('Erro ao listar reservas:', erro);
-    return res.status(500).json({
-      erro: 'Erro ao listar reservas.'
-    });
+    next(erro);
   }
 }
-
 // ======================================
 // BUSCAR RESERVA POR ID
 // ======================================
 
-export async function buscarReserva(req, res) {
+export async function buscarReserva(req, res, next) {
   try {
     const id = Number(req.params.id);
 
@@ -60,10 +59,7 @@ export async function buscarReserva(req, res) {
 
     return res.status(200).json(reserva);
   } catch (erro) {
-    console.error('Erro ao buscar reserva:', erro);
-    return res.status(500).json({
-      erro: 'Erro ao buscar reserva.'
-    });
+    next(erro);
   }
 }
 

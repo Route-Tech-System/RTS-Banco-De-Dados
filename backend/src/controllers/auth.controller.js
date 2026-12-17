@@ -1,10 +1,9 @@
-
 import prisma from '../lib/prisma.js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 
 // LOGIN DO GESTOR
-export async function loginGestor(req, res) {
+export async function loginGestor(req, res, next) {
   try {
     const { email, senha } = req.body;
 
@@ -66,16 +65,12 @@ export async function loginGestor(req, res) {
     });
 
   } catch (erro) {
-    console.error('Erro no login do gestor:', erro);
-
-    return res.status(500).json({
-      erro: 'Erro ao realizar login.'
-    });
+    next(erro);
   }
 }
 
 // LOGIN DO MOTORISTA
-export async function loginMotorista(req, res) {
+export async function loginMotorista(req, res, next) {
   try {
     const { email, senha } = req.body;
 
@@ -137,10 +132,6 @@ export async function loginMotorista(req, res) {
     });
 
   } catch (erro) {
-    console.error('Erro no login do motorista:', erro);
-
-    return res.status(500).json({
-      erro: 'Erro ao realizar login.'
-    });
+    next(erro);
   }
 }

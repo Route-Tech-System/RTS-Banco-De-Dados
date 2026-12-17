@@ -43,3 +43,17 @@ export const reservaSchema = z.object({
     path: ["fim"],
   }
 );
+
+export const atualizarStatusReservaSchema = z
+  .object({
+    status: z.enum(["pendente", "aprovado", "recusado"], {
+      message: "Status inválido.",
+    }),
+    motivoRecusa: z.string().trim().min(3, {
+      message: "O motivo deve ter pelo menos 3 caracteres.",
+    }).optional().nullable(),
+  })
+  .refine((d) => d.status !== "recusado" || !!d.motivoRecusa, {
+    message: "Informe o motivo da recusa.",
+    path: ["motivoRecusa"],
+  });

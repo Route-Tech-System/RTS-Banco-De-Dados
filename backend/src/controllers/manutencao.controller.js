@@ -1,4 +1,3 @@
-
 import prisma from '../lib/prisma.js';
 
 // ======================================
@@ -16,7 +15,7 @@ const INTERVALOS = {
 // LISTAR MANUTENÇÕES
 // ======================================
 
-export async function listarManutencoes(req, res) {
+export async function listarManutencoes(req, res, next) {
   try {
     const manutencoes = await prisma.manutencao.findMany({
       include: {
@@ -29,10 +28,7 @@ export async function listarManutencoes(req, res) {
 
     return res.status(200).json(manutencoes);
   } catch (erro) {
-    console.error('Erro ao listar manutenções:', erro);
-    return res.status(500).json({
-      erro: 'Erro ao listar manutenções.'
-    });
+    next(erro);
   }
 }
 
@@ -40,7 +36,7 @@ export async function listarManutencoes(req, res) {
 // CADASTRAR MANUTENÇÃO
 // ======================================
 
-export async function cadastrarManutencao(req, res) {
+export async function cadastrarManutencao(req, res, next) {
   try {
     const {
       veiculoId,
@@ -89,10 +85,7 @@ export async function cadastrarManutencao(req, res) {
       manutencao
     });
   } catch (erro) {
-    console.error('Erro ao cadastrar manutenção:', erro);
-    return res.status(500).json({
-      erro: 'Erro ao cadastrar manutenção.'
-    });
+    next(erro);
   }
 }
 
@@ -100,7 +93,7 @@ export async function cadastrarManutencao(req, res) {
 // CONSULTAR PRÓXIMA REVISÃO DO VEÍCULO
 // ======================================
 
-export async function buscarRevisaoVeiculo(req, res) {
+export async function buscarRevisaoVeiculo(req, res, next) {
   try {
     const veiculoId = Number(req.params.id);
 
@@ -150,10 +143,7 @@ export async function buscarRevisaoVeiculo(req, res) {
           : null
     });
   } catch (erro) {
-    console.error('Erro ao consultar revisão:', erro);
-    return res.status(500).json({
-      erro: 'Erro ao consultar revisão do veículo.'
-    });
+    next(erro);
   }
 }
 
@@ -161,7 +151,7 @@ export async function buscarRevisaoVeiculo(req, res) {
 // CONSULTAR SITUAÇÃO DAS MANUTENÇÕES
 // ======================================
 
-export async function buscarSituacaoVeiculo(req, res) {
+export async function buscarSituacaoVeiculo(req, res, next) {
   try {
     const veiculoId = Number(req.params.id);
 
@@ -232,9 +222,67 @@ export async function buscarSituacaoVeiculo(req, res) {
       manutencoes: situacoes
     });
   } catch (erro) {
-    console.error('Erro ao consultar situação:', erro);
-    return res.status(500).json({
-      erro: 'Erro ao consultar situação das manutenções.'
+    next(erro);
+  }
+}
+
+// ======================================
+// ATUALIZAR MANUTENÇÃO
+// ======================================
+
+export async function atualizarManutencao(req, res, next) {
+  try {
+    const id = req.params.id;
+    const { veiculoId, tipo, data, quilometragem, custo, proximaRevisaoKm } = req.body;
+
+    if (veiculoId !== undefined) {
+      const veiculo = await prisma.veiculo.findUnique({
+        where: { id: Number(veiculoId) }
+      });
+
+      if (!veiculo) {
+        return res.status(404).json({ erro: 'Veículo não encontrado.' });
+      }
+    }
+
+    const manutencao = await prisma.manutencao.update({
+      where: { id },
+      data: {
+        ...(veiculoId !== undefined && { veiculoId: Number(veiculoId) }),
+        ...(tipo !== undefined && { tipo }),
+        ...(data !== undefined && { data: new Date(data) }),
+        ...(quilometragem !== undefined && { quilometragem: Number(quilometragem) }),
+        ...(custo !== undefined && { custo: Number(custo) }),
+        ...(proximaRevisaoKm !== undefined && {
+          proximaRevisaoKm: proximaRevisaoKm === null ? null : Number(proximaRevisaoKm)
+        })
+      },
+      include: { veiculo: true }
     });
+
+    return res.status(200).json({
+      mensagem: 'Manutenção atualizada com sucesso!',
+      manutencao
+    });
+  } catch (erro) {
+    next(erro);
+  }
+}
+
+// ======================================
+// EXCLUIR MANUTENÇÃO
+// ======================================
+
+export async function excluirManutencao(req, res, next) {
+  try {
+    await prisma.manutencao.delete({
+      where: { id: req.params.id }
+    });
+
+    return res.status(200).json({
+      mensagem: 'Manutenção excluída com sucesso!'
+    });
+  } catch (erro) {
+    next(erro);
   }
 }

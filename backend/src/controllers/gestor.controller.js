@@ -1,4 +1,3 @@
-
 import prisma from '../lib/prisma.js';
 import bcrypt from 'bcryptjs';
 
@@ -9,20 +8,18 @@ function removerSenha(gestor) {
 }
 
 // LISTAR GESTORES
-export async function listarGestores(req, res) {
+export async function listarGestores(req, res, next) {
   try {
     const gestores = await prisma.gestor.findMany();
 
     return res.json(gestores.map(removerSenha));
   } catch (erro) {
-    return res.status(500).json({
-      erro: 'Erro ao listar gestores.',
-    });
+    next(erro);
   }
 }
 
 // BUSCAR GESTOR POR ID
-export async function buscarGestor(req, res) {
+export async function buscarGestor(req, res, next) {
   try {
     const id = Number(req.params.id);
 
@@ -42,15 +39,12 @@ export async function buscarGestor(req, res) {
 
     return res.json(removerSenha(gestor));
   } catch (erro) {
-    return res.status(500).json({
-      erro: 'Erro ao buscar gestor.',
-    });
+    next(erro);
   }
 }
 
 // CADASTRAR GESTOR
-
-export async function cadastrarGestor(req, res) {
+export async function cadastrarGestor(req, res, next) {
   try {
     const { nome, email, senha } = req.body;
 
@@ -103,25 +97,13 @@ export async function cadastrarGestor(req, res) {
       mensagem: 'Gestor cadastrado com sucesso!',
       gestor: removerSenha(gestor)
     });
-
   } catch (erro) {
-    console.error('Erro ao cadastrar gestor:', erro);
-
-    if (erro.code === 'P2002') {
-      return res.status(409).json({
-        erro: 'Este e-mail já está cadastrado.'
-      });
-    }
-
-    return res.status(500).json({
-      erro: 'Erro ao cadastrar gestor.'
-    });
+    next(erro);
   }
 }
 
 // ATUALIZAR GESTOR
-
-export async function atualizarGestor(req, res) {
+export async function atualizarGestor(req, res, next) {
   try {
     const id = Number(req.params.id);
 
@@ -198,30 +180,13 @@ export async function atualizarGestor(req, res) {
       mensagem: 'Gestor atualizado com sucesso!',
       gestor: removerSenha(gestor)
     });
-
   } catch (erro) {
-    console.error('Erro ao atualizar gestor:', erro);
-
-    if (erro.code === 'P2025') {
-      return res.status(404).json({
-        erro: 'Gestor não encontrado.'
-      });
-    }
-
-    if (erro.code === 'P2002') {
-      return res.status(409).json({
-        erro: 'Este e-mail já está cadastrado.'
-      });
-    }
-
-    return res.status(500).json({
-      erro: 'Erro ao atualizar gestor.'
-    });
+    next(erro);
   }
 }
 
 // EXCLUIR GESTOR
-export async function excluirGestor(req, res) {
+export async function excluirGestor(req, res, next) {
   try {
     const id = Number(req.params.id);
 
@@ -237,14 +202,6 @@ export async function excluirGestor(req, res) {
       mensagem: 'Gestor removido com sucesso!',
     });
   } catch (erro) {
-    if (erro.code === 'P2025') {
-      return res.status(404).json({
-        erro: 'Gestor não encontrado.',
-      });
-    }
-
-    return res.status(500).json({
-      erro: 'Erro ao excluir gestor.',
-    });
+    next(erro);
   }
 }

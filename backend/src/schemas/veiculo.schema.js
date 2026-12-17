@@ -33,20 +33,17 @@ export const veiculoSchema = z.object({
     .optional()
     .nullable(),
 
-  quilometragem: z
-    .number()
+   quilometragem: z
+    .number({ message: "A quilometragem deve ser um número." })
     .int({ message: "A quilometragem deve ser um número inteiro." })
     .min(0, { message: "A quilometragem não pode ser negativa." })
-    .default(0),
-
-  status: z.enum([
-    "disponivel",
-    "reservado",
-    "em_manutencao",
-    "indisponivel",
-  ], {
-    message: "Status inválido.",
-  }),
+    .optional(),
+   //mudei para evitar zerar a quilometragem caso não seja informada, pois o valor padrão é 0.
+  status: z
+    .enum(["disponivel", "reservado", "em_manutencao", "indisponivel"], {
+      message: "Status inválido.",
+    })
+    .optional(),
 });
 
 export const atualizarVeiculoSchema = veiculoSchema
